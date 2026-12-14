@@ -877,7 +877,12 @@ namespace AzureDevOpsIntegrationConsole
       try
       {
         logger.Info(string.Format("Leapwork request URL: {0}", uri));
-        using (HttpResponseMessage response = await client.PutAsync(uri, new StringContent(String.Empty))) //Send PUT request and launch schedule
+        using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Put, uri))
+        {
+          request.Headers.Add("X-Leapwork-Client", "AzureDevOps");
+          request.Content = new StringContent(String.Empty);
+
+          using (HttpResponseMessage response = await client.SendAsync(request)) //Send PUT request and launch schedule
         {
           int statusCode = (int)response.StatusCode;
           string status = response.StatusCode.ToString();
@@ -941,6 +946,7 @@ namespace AzureDevOpsIntegrationConsole
               StringBuilder errorMessage = new StringBuilder(String.Format(Messages.ERROR_CODE_MESSAGE, statusCode, status));
               return OnScheduleRunFailure(errorMessage, leapworkRun, scheduleId, logger);
           }
+        }
         }
       }
       catch (HttpRequestException e)
